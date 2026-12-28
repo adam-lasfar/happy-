@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday To You, Asomti ❤️</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Three.js & GSAP via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 22%, #4e1a52 0%, #260b33 48%, #100319 100%);
+      color: #fff;
+      touch-action: none;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #cake-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    #big-hearts-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* UI Overlay */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(14px, 3.5vh, 32px) 16px;
+      perspective: 900px;
+    }
+
+    .title-wrapper {
+      text-align: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+      margin-top: clamp(2px, 1.5vh, 14px);
+    }
+
+    .title-3d {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(1.55rem, 4.5vw, 3.35rem);
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      display: inline-block;
+    }
+
+    .title-3d .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(-38px) rotateX(90deg) scale(0.75);
+      background: linear-gradient(135deg, #fff9e6 0%, #ffd6e7 36%, #ff69b4 68%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(255, 105, 180, 0.55)) drop-shadow(0 0 18px rgba(251, 191, 36, 0.38));
+    }
+
+    .title-3d .space {
+      display: inline-block;
+      width: 0.28em;
+    }
+
+    .hint-pill {
+      margin-top: 8px;
+      font-size: clamp(0.7rem, 1.7vw, 0.85rem);
+      color: rgba(255, 228, 242, 0.9);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 192, 203, 0.25);
+      backdrop-filter: blur(8px);
+      padding: 4px 14px;
+      border-radius: 999px;
+      display: inline-block;
+      letter-spacing: 0.02em;
+    }
+
+    /* Bottom Panel */
+    .bottom-panel {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(8px, 1.5vh, 12px);
+      max-width: 740px;
+      padding: 14px 24px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(40, 12, 55, 0.42), rgba(18, 4, 30, 0.68));
+      border: 1px solid rgba(255, 192, 224, 0.22);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+      pointer-events: auto;
+    }
+
+    .message-main {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+      color: #ffe8f5;
+      text-shadow: 0 0 12px rgba(255, 105, 180, 0.45);
+      line-height: 1.45;
+    }
+
+    .message-sub {
+      font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #ffd1dc;
+      text-transform: uppercase;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-magic {
+      padding: 10px 24px;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(0.82rem, 1.8vw, 0.94rem);
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899 0%, #a855f7 55%, #f59e0b 100%);
+      background-size: 200% 200%;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background-position 0.4s ease;
+    }
+
+    .btn-magic:hover {
+      transform: translateY(-2px) scale(1.03);
+      background-position: 100% 50%;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.65);
+    }
+
+    .btn-letter {
+      padding: 10px 24px;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(0.82rem, 1.8vw, 0.94rem);
+      font-weight: 500;
+      color: #ffe4f3;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 200, 224, 0.45);
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.25s ease;
+    }
+
+    .btn-letter:hover {
+      background: rgba(255, 182, 219, 0.24);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.35);
+    }
+
+    .btn-magic:active, .btn-letter:active {
+      transform: scale(0.96);
+    }
+
+    /* Big Floating Hearts */
+    .big-heart {
+      position: fixed;
+      bottom: -80px;
+      font-size: 40px;
+      filter: drop-shadow(0 0 14px rgba(255, 105, 180, 0.75));
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    /* Pop-up Letter Modal */
+    .letter-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(12, 3, 22, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .letter-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #fffaf5 0%, #fff0f6 100%);
+      color: #3b1d3d;
+      border-radius: 18px;
+      padding: clamp(24px, 5vw, 38px) clamp(22px, 5vw, 36px);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(219, 39, 119, 0.18),
+        inset 0 0 40px rgba(244, 114, 182, 0.08);
+      transform: translateY(30px) scale(0.94);
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed rgba(219, 39, 119, 0.25);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .letter-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(219, 39, 119, 0.1);
+      color: #be185d;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .letter-close:hover {
+      background: rgba(219, 39, 119, 0.22);
+      transform: rotate(90deg);
+    }
+
+    .letter-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #be185d;
+      margin-bottom: 10px;
+    }
+
+    .letter-heading {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      color: #9d174d;
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+
+    .letter-body {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.98rem, 2.3vw, 1.08rem);
+      line-height: 1.75;
+      color: #4a2346;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .letter-signature {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(190, 24, 93, 0.18);
+      text-align: right;
+    }
+
+    .letter-signature span {
+      display: block;
+      font-size: 0.9rem;
+      color: #7e3a6b;
+      font-style: italic;
+    }
+
+    .letter-signature strong {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2rem;
+      font-weight: 400;
+      color: #be185d;
+    }
+
+    @media (max-width: 600px) {
+      .bottom-panel {
+        width: 95%;
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="cake-canvas"></canvas>
+  <div id="big-hearts-layer"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main UI -->
+  <div class="ui-layer">
+    <div class="title-wrapper" id="title-wrapper">
+      <h1 class="title-3d" id="title-3d" aria-label="Happy Birthday To You Asomti"></h1>
+      <div>
+        <span class="hint-pill" id="hint-pill">✨ Tap the cake to blow out the candles ✨</span>
+      </div>
+    </div>
+
+    <div class="bottom-panel">
+      <p class="message-main">Wishing you endless happiness, good health, and a lifetime filled with love and beautiful moments.</p>
+      <p class="message-sub">For Asomti ❤️</p>
+      <div class="btn-row">
+        <button class="btn-magic" id="celebrate-btn">Click Here Asomti</button>
+        <button class="btn-letter" id="open-letter-btn">💌 Open Letter from Adam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Letter Pop-up Modal -->
+  <div class="letter-backdrop" id="letter-backdrop" aria-hidden="true">
+    <div class="letter-card" id="letter-card" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+      <button class="letter-close" id="close-letter-btn" aria-label="Close letter">&times;</button>
+      <div class="letter-badge">A Special Note For You</div>
+      <h2 class="letter-heading" id="letter-title">Dearest Asomti,</h2>
+      <div class="letter-body">
+        <p>Happy Birthday to the most wonderful person in my life. Every single day with you feels warmer, brighter, and happier.</p>
+        <p>I pray that this new year of your life brings you lasting peace, good health, and the fulfillment of every dream your heart holds. May your smile never fade and may you always be surrounded by the love you truly deserve.</p>
+        <p>Thank you for being yourself—kind, radiant, and irreplaceable. I hope today is as special and unforgettable as you are to me.</p>
+      </div>
+      <div class="letter-signature">
+        <span>With all my love,</span>
+        <strong>Adam ❤️</strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================
+       1. TITLE 3D CHARACTER-BY-CHARACTER GSAP ANIMATION
+    ====================================================== */
+    const titleEl = document.getElementById('title-3d');
+    const titleText = 'Happy Birthday To You Asomti';
+
+    titleText.split('').forEach((ch) => {
+      const span = document.createElement('span');
+      if (ch === ' ') {
+        span.className = 'space';
+        span.innerHTML = '&nbsp;';
+      } else {
+        span.className = 'char';
+        span.textContent = ch;
+      }
+      titleEl.appendChild(span);
+    });
+
+    gsap.to('#title-3d .char', {
+      opacity: 1,
+      y: 0,
+      rotateX: 0,
+      scale: 1,
+      duration: 0.85,
+      ease: 'back.out(1.7)',
+      stagger: 0.05,
+      delay: 0.2
+    });
+
+    gsap.to('#title-3d .char', {
+      y: -5,
+      duration: 1.9,
+      ease: 'sine.inOut',
+      stagger: { each: 0.06, repeat: -1, yoyo: true },
+      delay: 2.0
+    });
+
+    /* =====================================================
+       2. BACKGROUND STARS, SPARKLES & SMALL HEARTS
+    ====================================================== */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bw, bh;
+    const stars = [];
+    const smallHearts = [];
+
+    function resizeBg() {
+      bw = bgCanvas.width = window.innerWidth;
+      bh = bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    for (let i = 0; i < 120; i++) {
+      stars.push({
+        x: Math.random() * bw,
+        y: Math.random() * bh,
+        r: Math.random() * 1.9 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.006,
+        drift: (Math.random() - 0.5) * 0.1,
+        sparkle: Math.random() > 0.75
+      });
+    }
+
+    for (let i = 0; i < 18; i++) {
+      smallHearts.push({
+        x: Math.random() * bw,
+        y: Math.random() * bh,
+        size: Math.random() * 10 + 7,
+        speedY: Math.random() * 0.4 + 0.18,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: Math.random() * 0.018 + 0.008,
+        alpha: Math.random() * 0.35 + 0.16,
+        color: ['#ff69b4', '#f472b6', '#c084fc', '#fbbf24'][Math.floor(Math.random() * 4)]
+      });
+    }
+
+    function drawHeart(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(0, -s * 0.3, -s * 1.1, -s * 0.3, -s * 1.1, s * 0.45);
+      ctx.bezierCurveTo(-s * 1.1, s * 1.15, 0, s * 1.45, 0, s * 1.85);
+      ctx.bezierCurveTo(0, s * 1.45, s * 1.1, s * 1.15, s * 1.1, s * 0.45);
+      ctx.bezierCurveTo(s * 1.1, -s * 0.3, 0, -s * 0.3, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bw, bh);
+      for (const s of stars) {
+        s.phase += s.speed;
+        s.x += s.drift;
+        if (s.x < 0) s.x = bw;
+        if (s.x > bw) s.x = 0;
+        const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+        bgCtx.save();
+        bgCtx.globalAlpha = alpha;
+        bgCtx.fillStyle = s.sparkle ? '#ffe4f3' : '#fff8dc';
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+        if (s.sparkle && alpha > 0.68) {
+          bgCtx.strokeStyle = '#ffd1dc';
+          bgCtx.lineWidth = 0.7;
+          const len = s.r * 3.6;
+          bgCtx.beginPath();
+          bgCtx.moveTo(s.x - len, s.y);
+          bgCtx.lineTo(s.x + len, s.y);
+          bgCtx.moveTo(s.x, s.y - len);
+          bgCtx.lineTo(s.x, s.y + len);
+          bgCtx.stroke();
+        }
+        bgCtx.restore();
+      }
+      for (const h of smallHearts) {
+        h.y -= h.speedY;
+        h.sway += h.swaySpeed;
+        const hx = h.x + Math.sin(h.sway) * 16;
+        if (h.y < -30) {
+          h.y = bh + 20;
+          h.x = Math.random() * bw;
+        }
+        drawHeart(bgCtx, hx, h.y, h.size, h.color, h.alpha);
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    /* =====================================================
+       3. CONFETTI SYSTEM
+    ====================================================== */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let cw, ch;
+    const confettiParticles = [];
+
+    function resizeConfetti() {
+      cw = confettiCanvas.width = window.innerWidth;
+      ch = confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    const confettiColors = ['#ff4d94', '#ff85b3', '#ffd700', '#fbbf24', '#c084fc', '#a855f7', '#fff0f6'];
+
+    function launchConfetti(count = 140, originX = cw * 0.5, originY = ch * 0.45) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 11 + 4;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 6,
+          size: Math.random() * 9 + 5,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          gravity: 0.18 + Math.random() * 0.08,
+          alpha: 1,
+          decay: 0.004 + Math.random() * 0.004
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, cw, ch);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rot += p.vrot;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0 || p.y > ch + 40) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.globalAlpha = p.alpha;
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+        cCtx.restore();
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    /* =====================================================
+       4. BIG FLOATING HEARTS
+    ====================================================== */
+    const bigHeartsLayer = document.getElementById('big-hearts-layer');
+    function launchBigHearts() {
+      const emojis = ['❤️', '💖', '💗', '💕', '💜', '💛'];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.className = 'big-heart';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 92 + 4 + 'vw';
+        el.style.fontSize = Math.random() * 30 + 26 + 'px';
+        bigHeartsLayer.appendChild(el);
+
+        gsap.fromTo(
+          el,
+          { y: 0, opacity: 1, scale: 0.4, rotation: (Math.random() - 0.5) * 30 },
+          {
+            y: -(window.innerHeight + 160),
+            x: (Math.random() - 0.5) * 140,
+            opacity: 0,
+            scale: 1.3,
+            rotation: (Math.random() - 0.5) * 45,
+            duration: Math.random() * 2.2 + 2.5,
+            delay: Math.random() * 0.6,
+            ease: 'power1.out',
+            onComplete: () => el.remove()
+          }
+        );
+      }
+    }
+
+    /* =====================================================
+       5. PROCEDURAL TEXTURES FOR REALISTIC FROSTING & BERRIES
+    ====================================================== */
+    function createFrostingTexture(baseColor, stripeColor) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = baseColor;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Subtle horizontal buttercream comb ridges
+      for (let y = 0; y < 256; y += 8) {
+        ctx.fillStyle = y % 16 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)';
+        ctx.fillRect(0, y, 256, 4);
+      }
+
+      // Soft organic grain
+      for (let i = 0; i < 1800; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+
+      if (stripeColor) {
+        ctx.fillStyle = stripeColor;
+        ctx.fillRect(0, 118, 256, 20);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 1);
+      return tex;
+    }
+
+    function createStrawberryTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, '#be123c');
+      grad.addColorStop(0.55, '#e11d48');
+      grad.addColorStop(1, '#9f1239');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+
+      // Tiny golden strawberry seeds
+      ctx.fillStyle = '#fde68a';
+      for (let row = 10; row < 120; row += 14) {
+        const offset = (row / 14) % 2 === 0 ? 0 : 7;
+        for (let col = offset; col < 128; col += 14) {
+          ctx.beginPath();
+          ctx.ellipse(col, row, 1.5, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    /* =====================================================
+       6. THREE.JS REALISTIC 3D BIRTHDAY CAKE
+    ====================================================== */
+    const cakeCanvas = document.getElementById('cake-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: cakeCanvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    function updateCameraPosition() {
+      const isMobile = window.innerWidth < 640;
+      camera.position.set(0, isMobile ? 3.55 : 3.25, isMobile ? 11.4 : 9.1);
+      camera.lookAt(0, 0.95, 0);
+    }
+    updateCameraPosition();
+
+    // Soft Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfff0f8, 0x3b124d, 0.95);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff8ee, 1.25);
+    keyLight.position.set(5, 9, 7);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.PointLight(0xff80bf, 0.9, 24);
+    fillLight.position.set(-6, 3.5, 4);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.PointLight(0xffd27f, 0.85, 24);
+    rimLight.position.set(5.5, 4, -5);
+    scene.add(rimLight);
+
+    const cakeGroup = new THREE.Group();
+    cakeGroup.position.y = -0.35;
+    scene.add(cakeGroup);
+
+    // Ceramic Pedestal Cake Stand
+    const porcelainMat = new THREE.MeshStandardMaterial({
+      color: 0xfff8fc,
+      roughness: 0.14,
+      metalness: 0.12
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xf4c44e,
+      roughness: 0.22,
+      metalness: 0.88
+    });
+
+    const standTop = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.12, 0.18, 64), porcelainMat);
+    standTop.position.y = -0.09;
+    cakeGroup.add(standTop);
+
+    const standRim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.045, 16, 64), goldMat);
+    standRim.rotation.x = Math.PI / 2;
+    standRim.position.y = -0.02;
+    cakeGroup.add(standRim);
+
+    const standStem = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 0.75, 40), porcelainMat);
+    standStem.position.y = -0.52;
+    cakeGroup.add(standStem);
+
+    const standBase = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.55, 0.16, 48), porcelainMat);
+    standBase.position.y = -0.92;
+    cakeGroup.add(standBase);
+
+    // Helper: Sugar Pearls Border
+    function addPearlBorder(radius, yPos, count) {
+      const pearlGeo = new THREE.SphereGeometry(0.075, 12, 12);
+      const pearlMat = new THREE.MeshStandardMaterial({
+        color: 0xfff5fa,
+        roughness: 0.18,
+        metalness: 0.35
+      });
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const p = new THREE.Mesh(pearlGeo, pearlMat);
+        p.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
+        cakeGroup.add(p);
+      }
+    }
+
+    // Helper: Realistic Glossy Ganache Drips
+    function addCreamDrips(radius, yTop, colorHex, count = 20) {
+      const dripMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.22,
+        metalness: 0.06
+      });
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.05, 0.125, 18, 64), dripMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = yTop - 0.03;
+      cakeGroup.add(ring);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const dripLen = 0.22 + ((i * 7) % 5) * 0.08 + Math.random() * 0.1;
+        const drip = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.065, dripLen, 14), dripMat);
+        drip.position.set(
+          Math.cos(angle) * (radius - 0.015),
+          yTop - dripLen / 2 - 0.05,
+          Math.sin(angle) * (radius - 0.015)
+        );
+        cakeGroup.add(drip);
+
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 14), dripMat);
+        tip.position.set(
+          Math.cos(angle) * (radius - 0.015),
+          yTop - dripLen - 0.05,
+          Math.sin(angle) * (radius - 0.015)
+        );
+        cakeGroup.add(tip);
+      }
+    }
+
+    // Tier 1 (Bottom - Rose)
+    const tier1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.45, 2.47, 1.15, 64),
+      new THREE.MeshStandardMaterial({
+        map: createFrostingTexture('#ec6fa7'),
+        roughness: 0.62,
+        metalness: 0.02
+      })
+    );
+    tier1.position.y = 0.575;
+    cakeGroup.add(tier1);
+    addCreamDrips(2.46, 1.15, 0xfff0f6, 24);
+    addPearlBorder(2.51, 0.07, 46);
+
+    // Tier 2 (Middle - Purple)
+    const tier2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.78, 1.8, 1.0, 64),
+      new THREE.MeshStandardMaterial({
+        map: createFrostingTexture('#9d5ae0'),
+        roughness: 0.6,
+        metalness: 0.03
+      })
+    );
+    tier2.position.y = 1.65;
+    cakeGroup.add(tier2);
+    addCreamDrips(1.79, 2.15, 0xffe4f3, 18);
+    addPearlBorder(1.83, 1.2, 34);
+
+    // Tier 3 (Top - White with Rose Ribbon)
+    const tier3 = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.15, 1.17, 0.82, 64),
+      new THREE.MeshStandardMaterial({
+        map: createFrostingTexture('#fff7fc', '#f472b6'),
+        roughness: 0.58,
+        metalness: 0.02
+      })
+    );
+    tier3.position.y = 2.56;
+    cakeGroup.add(tier3);
+    addCreamDrips(1.16, 2.97, 0xf472b6, 14);
+    addPearlBorder(1.19, 2.2, 24);
+
+    // Realistic Strawberry
+    const berryTex = createStrawberryTexture();
+    function createStrawberry() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.ConeGeometry(0.155, 0.33, 20),
+        new THREE.MeshStandardMaterial({ map: berryTex, roughness: 0.28, metalness: 0.06 })
+      );
+      body.rotation.x = Math.PI;
+      g.add(body);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
+      for (let i = 0; i < 5; i++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.13, 6), leafMat);
+        leaf.position.y = 0.155;
+        leaf.rotation.z = Math.PI / 2.15;
+        leaf.rotation.y = (i / 5) * Math.PI * 2;
+        g.add(leaf);
+      }
+      return g;
+    }
+
+    // Realistic Glossy Cherry
+    function createCherry() {
+      const g = new THREE.Group();
+      const fruit = new THREE.Mesh(
+        new THREE.SphereGeometry(0.125, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.1, metalness: 0.18 })
+      );
+      g.add(fruit);
+
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.012, 0.014, 0.27, 8),
+        new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.65 })
+      );
+      stem.position.set(0.04, 0.19, 0);
+      stem.rotation.z = -0.34;
+      g.add(stem);
+      return g;
+    }
+
+    // Place berries on top tier & middle tier ledge
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const item = i % 2 === 0 ? createStrawberry() : createCherry();
+      item.position.set(Math.cos(angle) * 0.78, 3.12, Math.sin(angle) * 0.78);
+      item.rotation.y = -angle;
+      cakeGroup.add(item);
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + 0.22;
+      const item = i % 2 === 0 ? createCherry() : createStrawberry();
+      item.scale.setScalar(0.92);
+      item.position.set(Math.cos(angle) * 1.48, 2.28, Math.sin(angle) * 1.48);
+      cakeGroup.add(item);
+    }
+
+    // Realistic Multi-Layer Candles & Flames
+    const flames = [];
+    const flameLights = [];
+    const smokePuffs = [];
+    let candlesLit = true;
+
+    const candlePositions = [
+      { x: 0, z: 0, h: 0.74 },
+      { x: 0.34, z: 0.18, h: 0.56 },
+      { x: -0.34, z: 0.18, h: 0.56 },
+      { x: 0.22, z: -0.3, h: 0.6 },
+      { x: -0.22, z: -0.3, h: 0.6 }
+    ];
+    const candleColors = [0xff85b3, 0xfde047, 0xd8b4fe, 0xf472b6, 0xfff5fb];
+
+    candlePositions.forEach((pos, idx) => {
+      const candle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.056, 0.06, pos.h, 18),
+        new THREE.MeshStandardMaterial({ color: candleColors[idx], roughness: 0.42, metalness: 0.02 })
+      );
+      candle.position.set(pos.x, 2.97 + pos.h / 2, pos.z);
+      cakeGroup.add(candle);
+
+      const wick = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.011, 0.011, 0.08, 8),
+        new THREE.MeshBasicMaterial({ color: 0x1a1a1a })
+      );
+      wick.position.set(pos.x, 2.97 + pos.h + 0.04, pos.z);
+      cakeGroup.add(wick);
+
+      // Flame Group (Outer orange/gold + Inner bright white core)
+      const fGroup = new THREE.Group();
+      fGroup.position.set(pos.x, 2.97 + pos.h + 0.14, pos.z);
+
+      const outerFlame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.08, 0.26, 16),
+        new THREE.MeshBasicMaterial({ color: 0xff9f1c, transparent: true, opacity: 0.9 })
+      );
+      outerFlame.position.y = 0.08;
+      fGroup.add(outerFlame);
+
+      const innerFlame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.042, 0.14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xfffbe0 })
+      );
+      innerFlame.position.y = 0.04;
+      fGroup.add(innerFlame);
+
+      cakeGroup.add(fGroup);
+      flames.push({ group: fGroup, baseY: fGroup.position.y, phase: Math.random() * Math.PI * 2 });
+
+      if (idx === 0) {
+        const fLight = new THREE.PointLight(0xffb703, 1.45, 7);
+        fLight.position.set(pos.x, fGroup.position.y + 0.15, pos.z);
+        cakeGroup.add(fLight);
+        flameLights.push(fLight);
+      }
+    });
+
+    function spawnSmoke() {
+      candlePositions.forEach((pos) => {
+        const smokeMat = new THREE.MeshBasicMaterial({
+          color: 0xe5e5e5,
+          transparent: true,
+          opacity: 0.45
+        });
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), smokeMat);
+        puff.position.set(pos.x, 2.97 + pos.h + 0.12, pos.z);
+        cakeGroup.add(puff);
+        gsap.to(puff.position, { y: puff.position.y + 1.1, x: puff.position.x + (Math.random() - 0.5) * 0.4, duration: 1.5, ease: 'power1.out' });
+        gsap.to(puff.scale, { x: 2.6, y: 2.6, z: 2.6, duration: 1.5 });
+        gsap.to(smokeMat, {
+          opacity: 0,
+          duration: 1.5,
+          onComplete: () => cakeGroup.remove(puff)
+        });
+      });
+    }
+
+    // Pointer Interaction
+    let targetRotX = 0;
+    let targetRotY = 0;
+    let autoSpinY = 0;
+    let extraSpinY = 0;
+    const titleWrapper = document.getElementById('title-wrapper');
+
+    function handlePointerMove(clientX, clientY) {
+      const nx = (clientX / window.innerWidth) * 2 - 1;
+      const ny = (clientY / window.innerHeight) * 2 - 1;
+      targetRotY = nx * 0.55;
+      targetRotX = ny * 0.16;
+      titleWrapper.style.transform = `rotateY(${nx * 12}deg) rotateX(${-ny * 9}deg)`;
+    }
+
+    window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    // Click cake to blow out / relight candles
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hintPill = document.getElementById('hint-pill');
+
+    function onCakeClick(clientX, clientY) {
+      pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(cakeGroup.children, true);
+
+      if (intersects.length > 0) {
+        if (candlesLit) {
+          candlesLit = false;
+          flames.forEach((f) => gsap.to(f.group.scale, { x: 0, y: 0, z: 0, duration: 0.35, ease: 'power2.in' }));
+          flameLights.forEach((l) => gsap.to(l, { intensity: 0, duration: 0.35 }));
+          spawnSmoke();
+          hintPill.textContent = '🎉 Make a wish! Tap the cake to relight the candles 🎉';
+          launchConfetti(160, clientX, clientY);
+          launchBigHearts();
+        } else {
+          candlesLit = true;
+          flames.forEach((f) => gsap.to(f.group.scale, { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(2)' }));
+          flameLights.forEach((l) => gsap.to(l, { intensity: 1.45, duration: 0.45 }));
+          hintPill.textContent = '✨ Tap the cake to blow out the candles ✨';
+        }
+      }
+    }
+
+    cakeCanvas.addEventListener('click', (e) => onCakeClick(e.clientX, e.clientY));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateCameraPosition();
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      autoSpinY += 0.004;
+      cakeGroup.rotation.y += (autoSpinY + targetRotY + extraSpinY - cakeGroup.rotation.y) * 0.08;
+      cakeGroup.rotation.x += (targetRotX - cakeGroup.rotation.x) * 0.08;
+      cakeGroup.position.y = -0.35 + Math.sin(t * 1.4) * 0.055;
+
+      if (candlesLit) {
+        flames.forEach((f) => {
+          const flicker = 0.88 + Math.sin(t * 14 + f.phase) * 0.14 + Math.cos(t * 21 + f.phase) * 0.07;
+          f.group.scale.set(flicker, 0.92 + Math.sin(t * 18 + f.phase) * 0.18, flicker);
+          f.group.rotation.z = Math.sin(t * 9 + f.phase) * 0.12;
+        });
+        flameLights.forEach((l) => {
+          l.intensity = 1.35 + Math.sin(t * 15) * 0.2;
+        });
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    /* =====================================================
+       7. WEB AUDIO API - HAPPY BIRTHDAY MELODY
+    ====================================================== */
+    let audioCtx = null;
+    let isPlayingSong = false;
+
+    function playHappyBirthday() {
+      if (isPlayingSong) return;
+      isPlayingSong = true;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const notes = [
+        [392.00, 0.3], [392.00, 0.18], [440.00, 0.45], [392.00, 0.45], [523.25, 0.45], [493.88, 0.85],
+        [392.00, 0.3], [392.00, 0.18], [440.00, 0.45], [392.00, 0.45], [587.33, 0.45], [523.25, 0.85],
+        [392.00, 0.3], [392.00, 0.18], [783.99, 0.45], [659.25, 0.45], [523.25, 0.45], [493.88, 0.45], [440.00, 0.85],
+        [698.46, 0.3], [698.46, 0.18], [659.25, 0.45], [523.25, 0.45], [587.33, 0.45], [523.25, 1.0]
+      ];
+
+      let time = audioCtx.currentTime + 0.05;
+      notes.forEach(([freq, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.exponentialRampToValueAtTime(0.14, time + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.95);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + dur);
+        time += dur + 0.05;
+      });
+      setTimeout(() => { isPlayingSong = false; }, (time - audioCtx.currentTime) * 1000);
+    }
+
+    /* =====================================================
+       8. CELEBRATE BUTTON
+    ====================================================== */
+    document.getElementById('celebrate-btn').addEventListener('click', () => {
+      const proxy = { val: extraSpinY };
+      gsap.to(proxy, {
+        val: extraSpinY + Math.PI * 2,
+        duration: 1.4,
+        ease: 'power2.inOut',
+        onUpdate: () => { extraSpinY = proxy.val; }
+      });
+      launchConfetti(200, cw * 0.5, ch * 0.45);
+      setTimeout(() => launchConfetti(100, cw * 0.25, ch * 0.35), 250);
+      setTimeout(() => launchConfetti(100, cw * 0.75, ch * 0.35), 400);
+      launchBigHearts();
+      playHappyBirthday();
+    });
+
+    /* =====================================================
+       9. LETTER POP-UP MODAL (FROM ADAM)
+    ====================================================== */
+    const letterBackdrop = document.getElementById('letter-backdrop');
+    const letterCard = document.getElementById('letter-card');
+    const openLetterBtn = document.getElementById('open-letter-btn');
+    const closeLetterBtn = document.getElementById('close-letter-btn');
+
+    function openLetter() {
+      letterBackdrop.classList.add('open');
+      letterBackdrop.setAttribute('aria-hidden', 'false');
+      gsap.to(letterCard, {
+        y: 0,
+        scale: 1,
+        duration: 0.5,
+        ease: 'back.out(1.4)'
+      });
+    }
+
+    function closeLetter() {
+      gsap.to(letterCard, {
+        y: 25,
+        scale: 0.94,
+        duration: 0.28,
+        ease: 'power2.in',
+        onComplete: () => {
+          letterBackdrop.classList.remove('open');
+          letterBackdrop.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+
+    openLetterBtn.addEventListener('click', openLetter);
+    closeLetterBtn.addEventListener('click', closeLetter);
+    letterBackdrop.addEventListener('click', (e) => {
+      if (e.target === letterBackdrop) closeLetter();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && letterBackdrop.classList.contains('open')) closeLetter();
+    });
+  </script>
+</body>
+</html>
